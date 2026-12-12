@@ -1,7 +1,7 @@
 { pkgs, lib, fetchurl, appimageTools, symlinkJoin, writeShellScriptBin }: 
 
 let
-  version = "0.22.0";
+  version = "0.23.0";
 
   src = fetchurl {
     url = "https://github.com/ksyasuda/SubMiner/releases/download/v${version}/SubMiner.AppImage";
