@@ -9,11 +9,27 @@ let
     sha256 = "09qqlxFtQG2/SG6x7G8a8ghdgtrC5+vTo9eBomPHA8w=";
   };
 
-  appimageContents = appimageTools.extractType2 { pname = "subminer"; inherit version src; };
+  appimageContents = appimageTools.extractType2 { 
+    pname = "subminer"; 
+    inherit version src; 
+  };
 
   runtimeDeps = with pkgs; [
-    coreutils mpv ffmpeg mecab yt-dlp xz python314Packages.guessit 
-    ffsubsync fzf rofi chafa ffmpegthumbnailer whisper-cpp
+    bun 
+    coreutils 
+    mpv 
+    ffmpeg 
+    mecab 
+    yt-dlp 
+    xz 
+    python314Packages.guessit 
+    ffsubsync 
+    fzf 
+    rofi 
+    chafa 
+    ffmpegthumbnailer 
+    whisper-cpp
+    xdg-utils
   ];
 
   app = appimageTools.wrapType2 {
@@ -38,6 +54,9 @@ let
   };
 
   launcher = writeShellScriptBin "subminer" ''
+    for dir in "''${XDG_CONFIG_HOME:-$HOME/.config}/SubMiner" "''${XDG_DATA_HOME:-$HOME/.local/share}/SubMiner"; do
+      [ -d "$dir" ] && chmod -R u+w "$dir" 2>/dev/null || true
+    done
     export PATH=${lib.makeBinPath runtimeDeps}:$PATH
     export SUBMINER_BINARY_PATH=${app}/bin/subminer-app
     export SUBMINER_MANAGED_LAUNCHER=1
@@ -48,6 +67,11 @@ in
 symlinkJoin {
   name = "subminer-${version}";
   paths = [ launcher app ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/subminer-app \
+        --run 'for d in "''${XDG_CONFIG_HOME:-$HOME/.config}/SubMiner" "''${XDG_DATA_HOME:-$HOME/.local/share}/SubMiner"; do [ -d "$d" ] && chmod -R u+w "$d" 2>/dev/null || true; done'
+    '';
 
   meta = with lib; {
     description = "Integrates Yomitan with MPV - featuring one click Anki mining, realtime subtitle annotations, and immersion tracking. No browser or texthooker required";
