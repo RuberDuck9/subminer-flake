@@ -4,8 +4,9 @@ let
   version = "0.23.0";
 
   src = fetchurl {
+    name = "Subminer-${version}.AppImage";
     url = "https://github.com/ksyasuda/SubMiner/releases/download/v${version}/SubMiner.AppImage";
-    sha256 = "nZ6aT6nirUwlEW5rOLoxxDAx9jH5/0slIZTRsawOkwE=";
+    sha256 = "09qqlxFtQG2/SG6x7G8a8ghdgtrC5+vTo9eBomPHA8w=";
   };
 
   appimageContents = appimageTools.extractType2 { pname = "subminer"; inherit version src; };
